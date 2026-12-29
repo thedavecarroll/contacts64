@@ -37,14 +37,15 @@ Both builds write `RPMS/harbour-contacts64-<version>-1.noarch.rpm`.
 
 ## Releases
 
-GitHub Actions checks and builds every push to `main` and every pull request.
+GitHub Actions checks and builds only for a `v*` tag, or when the Build workflow is started by hand.
 It then verifies the package with the `rpm` tool and installs it into an empty folder.
 The package is attached to the run.
 
 To publish a release, set the version in `qml/js/AppInfo.js`,
 and in `CHANGELOG.md` move the `[Unreleased]` entries under a heading such as `## [0.1.0] - 2026-12-29`.
 That section becomes the release notes.
-Commit both to `main`, then push a matching tag:
+Merge both into `main` with no `[skip ci]` in the merge message, which would also skip the release,
+then push a matching tag:
 
 ```sh
 git tag v0.1.0
