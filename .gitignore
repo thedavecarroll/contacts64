@@ -1,0 +1,9 @@
+# Logs, exports and packages can hold personal data or are built.
+logs/
+*.log
+*.vcf
+
+RPMS/
+*.rpm
+.DS_Store
+__pycache__/
