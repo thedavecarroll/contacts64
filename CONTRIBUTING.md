@@ -57,7 +57,7 @@ Versions starting with `0.` are marked as pre-releases.
 ## Install on the phone
 
 1. In the phone's settings, allow installing untrusted software.
-2. Uninstall any earlier Contacts 64.
+2. Uninstall any earlier Contacts64.
 3. Copy the package to the phone:
 
    ```sh

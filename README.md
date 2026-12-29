@@ -1,4 +1,4 @@
-# Contacts 64
+# Contacts64
 
 A text-only contacts app in the style of the Commodore 64, for the Commodore Callback 8020 (Sailfish OS).
 It works from the keypad, without needing the touch screen.
@@ -14,7 +14,7 @@ Changes to Google contacts sync to your account.
 
 ## How it was made
 
-Contacts 64 was vibe coded in VS Code with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding tool.
+Contacts64 was vibe coded in VS Code with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding tool.
 It was tried on a Callback 8020 as it went.
 Read the code with that in mind, and keep your backup.
 

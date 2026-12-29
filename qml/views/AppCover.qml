@@ -20,7 +20,7 @@ CoverBackground {
             Column {
                 width: parent.width
                 Line { font.pixelSize: tile.textSize; anchors.horizontalCenter: parent.horizontalCenter
-                       text: qsTr("CONTACTS 64") }
+                       text: qsTr("CONTACTS64") }
                 Line { font.pixelSize: tile.textSize; anchors.horizontalCenter: parent.horizontalCenter
                        text: qsTr("V%1").arg(app.appVersion) }
             }

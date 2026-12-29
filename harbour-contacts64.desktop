@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Contacts 64
+Name=Contacts64
 Icon=harbour-contacts64
 Exec=sailfish-qml harbour-contacts64
 X-Nemo-Application-Type=silica-qt5

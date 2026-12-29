@@ -32,7 +32,7 @@ ListView {
         else if (i === 5) host.prefs.toggleWrap()
         else if (i === 6) {
             host.prefs.toggleDebug()
-            host.log("DEBUG", "DEBUG ENABLED, Contacts 64 " + app.appVersion)   // kept only if it is now on
+            host.log("DEBUG", "DEBUG ENABLED, Contacts64 " + app.appVersion)   // kept only if it is now on
         }
         else host.prefs.toggleField(host.prefs.fieldList[i - 7].key)
     }

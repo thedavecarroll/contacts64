@@ -4,7 +4,7 @@ import "../components"
 
 Column {
     property var host: null
-    Line { text: qsTr("**** CONTACTS 64 V%1 ****").arg(app.appVersion); width: parent.width
+    Line { text: qsTr("**** CONTACTS64 V%1 ****").arg(app.appVersion); width: parent.width
            horizontalAlignment: Text.AlignHCenter
            visible: !host.aboutPerson && !host.typing && host.screen !== "bug" }
     Line { text: host.contacts.isNew ? qsTr("NEW CONTACT") : qsTr("EDIT CONTACT")
