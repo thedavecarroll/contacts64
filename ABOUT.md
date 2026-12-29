@@ -1,4 +1,4 @@
-# Contacts 64
+# Contacts64
 
 A text-only contacts app that looks like a Commodore 64, for the Commodore Callback 8020.
 It is an early build.

@@ -63,7 +63,7 @@ payload = gzip.compress(raw, 9, mtime=0)
 main = header(63, [
     (100, ARRAY, ["C"]),
     (1000, STRING, NAME), (1001, STRING, VERSION), (1002, STRING, RELEASE),
-    (1004, I18N, ["Contacts 64"]), (1005, I18N, ["A text-only contacts app in the style of the Commodore 64."]),
+    (1004, I18N, ["Contacts64"]), (1005, I18N, ["A text-only contacts app in the style of the Commodore 64."]),
     (1006, INT32, [now]), (1009, INT32, [sum(len(e[2]) for e in entries)]),
     (1014, STRING, "MIT"), (1016, I18N, ["Applications"]),
     (1021, STRING, "linux"), (1022, STRING, "noarch"),

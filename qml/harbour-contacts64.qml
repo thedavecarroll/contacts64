@@ -1,4 +1,4 @@
-// Contacts 64: the page. It holds the screen state, puts the parts together and moves between screens.
+// Contacts64: the page. It holds the screen state, puts the parts together and moves between screens.
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import "components"
@@ -202,7 +202,7 @@ ApplicationWindow {
             Component.onCompleted: {
                 appLog.open()
                 debugLog.open()
-                log("INFO ", "Contacts 64 " + app.appVersion + " started")
+                log("INFO ", "Contacts64 " + app.appVersion + " started")
                 if (prefs.setupDone !== true) { screen = "setup"; setupRow = 0 }
                 sync.findSync()
             }
