@@ -45,14 +45,16 @@ To publish a release, set the version in `qml/js/AppInfo.js`,
 and in `CHANGELOG.md` move the `[Unreleased]` entries under a heading such as `## [0.1.0] - 2026-12-29`.
 That section becomes the release notes.
 Merge both into `main` with no `[skip ci]` in the merge message, which would also skip the release,
-then push a matching tag:
+then check, and push a matching tag:
 
 ```sh
+python3 scripts/release-notes.py v0.1.0
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-A tag that does not match the version, or has no section in the changelog, fails.
+The script, which the release also runs, fails if the tag does not match the version,
+if the changelog has no entries for it, or if anything is still under `[Unreleased]`.
 Versions starting with `0.` are marked as pre-releases.
 
 ## Install on the phone
@@ -94,6 +96,7 @@ scp 'defaultuser@<phone-address>:Documents/contacts64-*.log' <folder>
 | `qml/js/` | Name and version, themes, colors, names, files, vCard, schedule, sync data and log helpers |
 | `scripts/check.py` | Checks for mistakes that would cause a white screen |
 | `scripts/build-rpm.py` | Packages the app |
+| `scripts/release-notes.py` | Checks that a tag is ready and prints its release notes |
 | `scripts/make-icons.py` | Redraws the icons in `icons/` |
 
 ## Guidelines
