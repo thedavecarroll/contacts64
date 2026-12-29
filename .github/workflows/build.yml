@@ -44,25 +44,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - name: Check that the tag matches the app's version
-        run: |
-          version=$(sed -n 's/^var version = "\(.*\)".*/\1/p' qml/js/AppInfo.js)
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match version $version in qml/js/AppInfo.js"
-            exit 1
-          fi
-      - name: Take this version's section of CHANGELOG.md as the release notes
-        run: |
-          # The lines under "## [1.2.3]", up to the next version or the link list.
-          awk -v heading="## [${GITHUB_REF_NAME#v}]" '
-            index($0, "## [") == 1 { inside = index($0, heading) == 1; next }
-            /^\[[^]]+\]: / { inside = 0 }
-            inside
-          ' CHANGELOG.md > notes.md
-          if ! grep -q '[^[:space:]]' notes.md; then
-            echo "CHANGELOG.md has no section for ${GITHUB_REF_NAME#v}"
-            exit 1
-          fi
+      - name: Check the tag and take the release notes from CHANGELOG.md
+        run: python3 scripts/release-notes.py "$GITHUB_REF_NAME" > notes.md
       - uses: actions/download-artifact@v8
         with:
           name: rpm

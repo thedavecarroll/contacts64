@@ -20,11 +20,12 @@
 ## Before release
 
 - Find a store-approved way to reach contacts without `Privileged`.
+- Add screenshots, with no real contact data, to README and ABOUT.
+- Scan the bug report QR code with a camera and check that the form fills in.
 
 ## Suggested, not yet agreed
 
 - Hide `SYNC` while the Google account is disabled.
-- Log the error code when a sync fails.
 - Show a number once when it appears both with and without `+1`.
 - Help text and spec: the phone syncs every 12 hours, not once a day.
 - Amiga theme: a suitably licensed font.

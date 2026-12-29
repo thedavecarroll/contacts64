@@ -60,6 +60,11 @@ They likely survive uninstalling. `RESET` in `SETUP` restores the defaults,
 or run `dconf reset -f /apps/harbour-contacts64/` on the phone.
 Neither changes the sync schedule.
 
+## Reporting a problem
+
+`HELP` → `BUG REPORT` in the app shows what to include and has a QR code that opens the filled-in issue form.
+Ask for new features in Discussions.
+
 ## License
 
 [MIT](LICENSE).

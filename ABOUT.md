@@ -37,7 +37,8 @@ The phone may also sync on its own after you save.
 | Left soft key | Go back; delete a letter while typing |
 
 On the list, `SYS` holds `FIND`, `NEW`, `IMPORT`, `EXPORT`, `SYNC` and `SETUP`.
-`HELP` sits beside it, with `LOG`, `DIAG` and `ABOUT` inside.
+`HELP` sits beside it, with `LOG`, `DIAG`, `BUG REPORT` and `ABOUT` inside.
+`MORE` above the commands means there is more to scroll to.
 
 ## Setup
 
@@ -47,6 +48,8 @@ It sets:
 - The theme.
 - How names show and sort.
 - Which details a contact shows before `SHOW ALL`.
+- Whether long lines wrap or scroll (`TEXT`).
+- Whether the debug log is on (`DEBUG`). It turns off again when the app closes.
 - Which SIM `CALL` uses.
 Only a SIM registered on a network is offered, and `CALL` uses the default if the chosen one is not.
 - How often the phone syncs your contacts: every hour, every 12 hours, daily or off.
@@ -67,6 +70,20 @@ Neither changes the sync schedule.
 3. Move to a color, press center select to pick red, green or blue, and use left and right to change it.
 Values that would make text unreadable are skipped.
 4. Choose `SAVE` to keep the colors, or `RESET` to discard the changes.
+
+## Sync messages
+
+After you save, delete or favorite a Google contact, the app waits for the sync and then says how it went.
+The phone usually starts that sync itself; if it has not after ten seconds, the app asks for one.
+
+| Message | Meaning |
+|---|---|
+| `SYNCING...` | A sync is running; a period is added each second |
+| `SYNC QUEUED` | Your action waits for the running sync to finish |
+| `SYNC OK` | The change reached Google |
+| `SYNC ?FAILED` and a number, `ON PHONE ONLY` | The change is saved on the phone but did not reach Google |
+
+The contact list refreshes after every sync.
 
 ## Finding a contact
 
@@ -125,7 +142,8 @@ There is no undo in the app; Google keeps deleted contacts in its bin for a whil
 - It asks for access to contacts and accounts, including the `Privileged` permission, which it needs to see your contacts.
 It also asks for Documents, Downloads and memory card access.
 - It keeps a small daily log in Documents, for seven days.
-The log has no names or numbers.
+The app writes no names to it.
+The debug log, off unless enabled in `SETUP`, masks email addresses and long numbers.
 
 ## If sync fails
 
@@ -140,6 +158,14 @@ The app cannot read the phone's error log.
 
 ## Reporting a problem
 
-Send a photo of the screen, and of `HELP` → `DIAG`, scrolled to the bottom.
-`DIAG` runs a real sync when contact sync is on, so anything waiting to upload will upload.
-If `DIAG` says `RESTART APP TO CHECK`, close the app, open it and run `DIAG` again.
+Open `HELP` → `BUG REPORT`.
+It lists what a report needs and what the app fills in: version, phone, Sailfish OS version and diagnostics.
+It collects those without running a sync.
+
+`QR CODE` shows a code to scan with another device, which opens the issue form with those fields filled in.
+You add what happened, what you expected, the steps and where the contact is stored.
+Check the diagnostics and any log lines before submitting.
+
+`HELP` → `DIAG` shows the full set of checks.
+Unlike `BUG REPORT`, it runs a real sync when contact sync is on, so anything waiting to upload will upload.
+If it says `RESTART APP TO CHECK`, close the app, open it and run `DIAG` again.
