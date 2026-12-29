@@ -1,0 +1,111 @@
+# Contributing
+
+The app is QML and JavaScript only, packaged as a `noarch` RPM by a Python script.
+You do not need the Sailfish SDK, a compiler or any Python packages.
+
+Ask for new features in the repository's Discussions, and report bugs in Issues.
+
+## What you need
+
+- Python 3.9 or later.
+- Git.
+- A phone running Sailfish OS, to try your change. It was written for the Commodore Callback 8020.
+- Optionally, an SSH client, to copy files and read logs.
+
+## Build on macOS
+
+`python3` comes with Apple's Command Line Tools (`xcode-select --install`) or the installer from python.org.
+
+```sh
+python3 scripts/check.py
+python3 scripts/build-rpm.py
+```
+
+## Build on Windows
+
+Install Python from python.org, then in PowerShell:
+
+```powershell
+py scripts/check.py
+py scripts/build-rpm.py
+```
+
+Windows 10 and 11 include `ssh` and `scp`.
+The Windows build has not been tried yet; please report what happens.
+
+Both builds write `RPMS/harbour-contacts64-<version>-1.noarch.rpm`.
+
+## Releases
+
+GitHub Actions checks and builds every push to `main` and every pull request.
+It then verifies the package with the `rpm` tool and installs it into an empty folder.
+The package is attached to the run.
+
+To publish a release, set the version in `qml/js/AppInfo.js`,
+and in `CHANGELOG.md` move the `[Unreleased]` entries under a heading such as `## [0.1.0] - 2026-12-29`.
+That section becomes the release notes.
+Commit both to `main`, then push a matching tag:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+A tag that does not match the version, or has no section in the changelog, fails.
+Versions starting with `0.` are marked as pre-releases.
+
+## Install on the phone
+
+1. In the phone's settings, allow installing untrusted software.
+2. Uninstall any earlier Contacts 64.
+3. Copy the package to the phone:
+
+   ```sh
+   scp RPMS/harbour-contacts64-0.1.0-1.noarch.rpm defaultuser@<phone-address>:Downloads/
+   ```
+
+4. Open it from the phone's file manager, then start the app from its icon so the sandbox applies.
+
+## When something breaks
+
+A white screen means the QML failed to load.
+This shows the error:
+
+```sh
+ssh defaultuser@<phone-address> 'QT_LOGGING_TO_CONSOLE=1 sailfish-qml harbour-contacts64 2>&1 & sleep 12; kill $!'
+```
+
+For errors while the app runs, enable `DEBUG` in `SETUP`, then copy the logs to a folder outside the repository:
+
+```sh
+scp 'defaultuser@<phone-address>:Documents/contacts64-*.log' <folder>
+```
+
+## Where things are
+
+| Path | Purpose |
+|---|---|
+| `qml/harbour-contacts64.qml` | The page: screen state, and moving between screens |
+| `qml/commands/` | One file for each command in the menus |
+| `qml/views/` | One file per screen, the header and the cover |
+| `qml/services/` | What works behind the screens: contacts, sync, calls, import, export, keys, settings, logs, `DIAG` |
+| `qml/components/` | Visual pieces shared by the screens |
+| `qml/js/` | Name and version, themes, colors, names, files, vCard, schedule, sync data and log helpers |
+| `scripts/check.py` | Checks for mistakes that would cause a white screen |
+| `scripts/build-rpm.py` | Packages the app |
+| `scripts/make-icons.py` | Redraws the icons in `icons/` |
+
+## Guidelines
+
+- Run `check.py` before building. It does not replace trying the change on a phone.
+- Put user-visible text in `qsTr()`. Log lines are not translated.
+- Never pass names, numbers or addresses to the log.
+- Never commit real contact data: no logs, exports or screenshots.
+- Test changes on a contact made for testing, not a real one.
+- The name and version are in `qml/js/AppInfo.js`.
+
+## Localization
+
+The screen text is US English, written in the code.
+Command and `DIAG` names stay fixed in the code; `commandText` and `labelText` hold what is shown.
+No translation files are built or loaded yet, so another language needs that added.

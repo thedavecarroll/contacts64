@@ -1,0 +1,68 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In the app, `HELP` → `BUG REPORT` shows what to enter here.
+        **Do not include real contact data.** Check logs and screenshots for names, numbers and addresses before attaching them.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Include the exact status message, if there was one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a contact
+        2. Choose FAVORITE
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Contacts 64 version
+      description: Shown at the top of the app.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Sailfish OS version
+      placeholder: Commodore Callback 8020, Sailfish OS 5.3.0.27
+    validations:
+      required: true
+  - type: dropdown
+    id: contacts
+    attributes:
+      label: Where is the contact stored?
+      options:
+        - Google
+        - Phone
+        - Both
+        - Not about a contact
+    validations:
+      required: true
+  - type: textarea
+    id: diag
+    attributes:
+      label: Diagnostics
+      description: Filled in by the QR code on HELP, BUG REPORT.
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: Log lines
+      description: Enable DEBUG in SETUP, repeat the problem, then copy the lines from contacts64-debug-<day>.log in Documents on the phone.
+      render: text
