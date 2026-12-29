@@ -30,9 +30,9 @@ The phone may also sync on its own after you save.
 
 | Key | What it does |
 |---|---|
-| Up, down | Move through the list, numbers or fields |
-| Left, right | Page the list, pick `CALL` or `TEXT`, or change a setting or color (hold to change a color faster) |
-| Center select | Open or choose; start and stop typing in a field |
+| Up, down (or `5`, `0`) | Move through the list, numbers or fields, then the commands |
+| Left, right (or `7`, `9`) | Page the list, pick `CALL` or `TEXT`, or change a setting or color (hold to change a color faster) |
+| Center select (or `8`) | Open or choose; start and stop typing in a field |
 | Right soft key | Jump to the commands, and back |
 | Left soft key | Go back; delete a letter while typing |
 
@@ -70,6 +70,16 @@ Neither changes the sync schedule.
 3. Move to a color, press center select to pick red, green or blue, and use left and right to change it.
 Values that would make text unreadable are skipped.
 4. Choose `SAVE` to keep the colors, or `RESET` to discard the changes.
+
+## Logs and privacy
+
+`HELP` → `LOG` shows the app log, the phone's sync history and the debug log.
+`DEBUG` in `SETUP` turns on the debug log until the app closes.
+The app keeps one log a day in Documents on the phone, `contacts64-mon.log` to `contacts64-sun.log`,
+and the debug log as `contacts64-debug-mon.log` and so on, so it holds seven days at most.
+
+The app does not write names to its logs, and the debug log masks email addresses and long numbers.
+Exports, screenshots and system logs can still show personal data, so check them before sharing.
 
 ## Sync messages
 
@@ -141,9 +151,6 @@ There is no undo in the app; Google keeps deleted contacts in its bin for a whil
 - It works on your real contacts, so back them up first.
 - It asks for access to contacts and accounts, including the `Privileged` permission, which it needs to see your contacts.
 It also asks for Documents, Downloads and memory card access.
-- It keeps a small daily log in Documents, for seven days.
-The app writes no names to it.
-The debug log, off unless enabled in `SETUP`, masks email addresses and long numbers.
 
 ## If sync fails
 
