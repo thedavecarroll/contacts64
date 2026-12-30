@@ -5,13 +5,13 @@ A text-only contacts app that looks like a Commodore 64, for the Commodore Callb
 ## What it does
 
 - Lists your phone's contacts by name, with favorites first.
-Contacts that are only in a switched-off account are hidden; restart the app after switching in Settings.
 `FAVORITE` on a contact adds it; `UNFAVORITE` takes it out.
+Contacts that are only in a switched-off account are hidden; restart the app after switching in Settings.
 - Finds a contact by name, company or number.
 - Shows a contact's details, and whether it is saved on the phone or in Google.
 Phone numbers have `CALL` and `TEXT`.
 `SHOW ALL` lists everything it holds except the picture.
-- Exports all or selected contacts to a `.vcf` file, and imports from one or from a SIM.
+- Saves all or selected contacts to a `.vcf` file, and loads from one or from a SIM.
 - Creates new contacts.
 They are saved to Google when contact sync is on, two-way, and the last sync succeeded; otherwise to the phone.
 The screen says which.
@@ -22,9 +22,9 @@ The phone may also sync on its own after you save.
 - Has C64, VIC-20 and Amiga themes, and a custom one with your own colors.
 - Has an app log, the phone's sync history, a debug log that can be enabled until the app closes and a set of checks (`DIAG`) for troubleshooting.
 
-## What it doesn't do yet
+## What it doesn't do
 
-`LOAD` reads SIMs and `.vcf` files only; there is no CSV import yet.
+`LOAD` reads SIMs and `.vcf` files only; there is no CSV import.
 
 ## Keys
 
@@ -100,6 +100,8 @@ The phone usually starts that sync itself; if it has not after ten seconds, the 
 | `SYNCING...` | A sync is running; a period is added each second |
 | `SYNC QUEUED` | Your action waits for the running sync to finish |
 | `SYNC OK` | The change reached Google |
+| `SYNC DONE` | A sync not tied to a change of yours has finished |
+| `NOT SYNCED YET`, `ON PHONE ONLY` | The change is saved on the phone, and no sync has started for it |
 | `SYNC ?FAILED` and a number, `ON PHONE ONLY` | The change is saved on the phone but did not reach Google |
 
 The contact list refreshes after every sync.

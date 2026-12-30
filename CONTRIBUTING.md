@@ -35,6 +35,15 @@ The Windows build has not been tried yet; please report what happens.
 
 Both builds write `RPMS/harbour-contacts64-<version>-1.noarch.rpm`.
 
+## Pull requests
+
+1. Fork the repository and make a branch.
+2. Make the change, run `check.py` and try it on a phone.
+3. Add a line under `[Unreleased]` in `CHANGELOG.md`.
+4. Open a pull request. Leave the version as it is, and say what you tried it on.
+
+No build runs on a pull request, so say so if you could not try it on a phone.
+
 ## Releases (maintainer only)
 
 GitHub Actions checks and builds only for a `v*` tag, or when the Build workflow is started by hand.
@@ -54,22 +63,22 @@ Merge both into `main` with no `[skip ci]` in the merge message, which would als
 then check, and push a matching tag:
 
 ```sh
-python3 scripts/release-notes.py v0.1.0
-git tag v0.1.0
-git push origin v0.1.0
+python3 scripts/release-notes.py v0.2.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 The script, which the release also runs, fails if the tag does not match the version,
 if the changelog has no entries for it, or if anything is still under `[Unreleased]`.
 
-## Install on the phone
+## Install your build on the phone
 
 1. In the phone's settings, allow installing untrusted software.
 2. Uninstall any earlier Contacts64.
 3. Copy the package to the phone:
 
    ```sh
-   scp RPMS/harbour-contacts64-0.1.0-1.noarch.rpm defaultuser@<phone-address>:Downloads/
+   scp RPMS/harbour-contacts64-<version>-1.noarch.rpm defaultuser@<phone-address>:Downloads/
    ```
 
 4. Open it from the phone's file manager, then start the app from its icon so the sandbox applies.
@@ -110,7 +119,7 @@ scp 'defaultuser@<phone-address>:Documents/contacts64-*.log' <folder>
 - Run `check.py` before building. It does not replace trying the change on a phone.
 - Put user-visible text in `qsTr()`. Log lines are not translated.
 - Never pass names, numbers or addresses to the log.
-- Never commit real contact data: no logs, exports or screenshots.
+- Never commit real contact data: no logs or exports, and screenshots only with made-up contacts.
 - Test changes on a contact made for testing, not a real one.
 - The name and version are in `qml/js/AppInfo.js`.
 
