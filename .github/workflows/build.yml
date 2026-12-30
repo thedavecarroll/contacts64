@@ -54,6 +54,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          flags=
-          case "$GITHUB_REF_NAME" in v0.*) flags=--prerelease ;; esac
-          gh release create "$GITHUB_REF_NAME" RPMS/*.rpm --verify-tag --notes-file notes.md $flags
+          gh release create "$GITHUB_REF_NAME" RPMS/*.rpm --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md
