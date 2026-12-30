@@ -18,7 +18,7 @@ Item {
         host.prefs.setSim(choices[(choices.indexOf(sim) + step + n) % n])
     }
 
-    // Asks both slots, then continues. An empty slot gives an error, which also means not usable.
+    // Asks both slots, then continues. Only a slot with a SIM has a network to ask about.
     function refresh(then) {
         var found = [false, false], waiting = 2
         function answer(n, ok, state) {
@@ -28,11 +28,22 @@ Item {
             usable = found
             if (then) host.safe(then)()
         }
-        found.forEach(function(unused, n) {
+        function ask(n) {
             ofono("/ril_" + n, "org.ofono.NetworkRegistration").typedCall("GetProperties", [],
                 function(p) { answer(n, p.Status === "registered" || p.Status === "roaming", p.Status) },
-                function(name, text) { answer(n, false, name + " " + text) })
-        })
+                // ofono has no network interface for a SIM that is switched off or has no signal yet.
+                function(name, text) {
+                    answer(n, false, /UnknownMethod/.test(name) ? "NO NETWORK" : name + " " + text)
+                })
+        }
+        ofono("/", "org.nemomobile.ofono.ModemManager").typedCall("GetPresentSims", [],
+            function(present) {
+                for (var n = 0; n < 2; n++) {
+                    if (present[n]) ask(n)
+                    else answer(n, false, "NO SIM")
+                }
+            },
+            function() { ask(0); ask(1) })
     }
 
     // CALL places the call itself, so the phone does not ask first. The number is never logged.

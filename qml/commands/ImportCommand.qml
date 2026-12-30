@@ -2,7 +2,7 @@
 import QtQuick 2.6
 
 Command {
-    label: qsTr("IMPORT")
+    label: qsTr("LOAD")
     function run() {
         host.openImport()
     }

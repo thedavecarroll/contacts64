@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Export of all, selected or single contacts to a vCard file.
 - Google contact sync: start it from the app, set its schedule, and see whether each change reached Google.
 - Setup for name order, sort order, long lines, shown fields and the SIM used for calls.
+- Backup and restore of the app's settings.
+- Turning Google contacts on and off; contacts from a switched-off account are hidden.
+- Deleting only the phone copy of a contact that is also in Google.
 - An app log, the phone's sync history, a debug log and a set of checks (`DIAG`).
 - A `BUG REPORT` screen under `HELP` with what an issue asks for and a QR code that opens the filled-in form.
 - Packaging without the Sailfish SDK, and builds and releases through GitHub Actions.

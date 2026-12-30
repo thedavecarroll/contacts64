@@ -49,8 +49,10 @@ Item {
 
     function render() {
         var out = []
-        for (var i = 0; i < order.length; i++)
-            out.push((labelText[order[i]] + "                ").slice(0, 15) + (results[order[i]] || "..."))
+        for (var i = 0; i < order.length; i++) {
+            var label = labelText[order[i]]
+            out.push((label + "                ").slice(0, Math.max(15, label.length + 1)) + (results[order[i]] || "..."))
+        }
         lines = out.concat([qsTr("SYNC HISTORY")], history)
         if (order.every(function(k) { return k === "APP" || (results[k] && results[k] !== "...") })) ready = true
     }

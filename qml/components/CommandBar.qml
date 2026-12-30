@@ -20,6 +20,19 @@ Column {
                   ? (above ? "\u25b2" : " ") + (below ? "\u25bc" : " ") + " " + qsTr("MORE") : " "
         }
     }
+    // The longest command in a column. RETURN stands alone and does not count.
+    // Only the list's commands line up: elsewhere a long name would push its neighbors away.
+    function widest(column) {
+        if (host.screen !== "list") return ""
+        var rows = host.nav.menuRows, items = host.nav.menus[host.screen], longest = ""
+        for (var r = 0; r < rows.length; r++) {
+            var id = items[rows[r][column]]
+            if (id === undefined || id === "RETURN") continue
+            var text = host.nav.commandText(id)
+            if (text.length > longest.length) longest = text
+        }
+        return longest
+    }
     Repeater {
         model: host.nav.menuRows
         Column {
@@ -31,15 +44,21 @@ Column {
                 spacing: host.screen === "help" ? host.cell * 1.5 : host.cell * 2
                 Repeater {
                     model: line
-                    Line {
-                        readonly property bool current: modelData === host.menu
-                        text: host.nav.commandText(host.nav.menus[host.screen][modelData])
-                        color: current ? app.selected : host.ink
-                        Rectangle { anchors.fill: parent; color: app.selection; z: -1
-                                    visible: parent.current }
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: { host.menu = modelData; host.nav.choose() }
+                    Item {
+                        width: Math.max(command.width, column.width)
+                        height: command.height
+                        Line { id: column; visible: false; text: footerBar.widest(index) }
+                        Line {
+                            id: command
+                            readonly property bool current: modelData === host.menu
+                            text: host.nav.commandText(host.nav.menus[host.screen][modelData])
+                            color: current ? app.selected : host.ink
+                            Rectangle { anchors.fill: parent; color: app.selection; z: -1
+                                        visible: parent.current }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: { host.menu = modelData; host.nav.choose() }
+                            }
                         }
                     }
                 }
@@ -53,7 +72,7 @@ Column {
                text: host.message !== "" ? host.message
                    : host.sync.pending !== "" ? host.sync.progress
                    : host.screen !== "list" ? " "
-                   : host.contacts.model.populated ? qsTr("%1 ENTRIES").arg(host.contacts.model.count) : qsTr("LOADING...") }
+                   : host.contacts.model.populated ? qsTr("%1 ENTRIES").arg(host.contacts.order.length) : qsTr("LOADING...") }
 
     }
 }

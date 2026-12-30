@@ -53,6 +53,5 @@ function resultLines(xml) {
                    + " ADDED " + attr(sides[i], "added")
                    + " CHANGED " + attr(sides[i], "modified")
                    + " DELETED " + attr(sides[i], "deleted"))
-    if (!sides.length) lines.push("NO ITEMS CHANGED")
     return lines
 }

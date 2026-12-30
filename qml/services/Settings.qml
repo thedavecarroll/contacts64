@@ -14,6 +14,7 @@ Item {
     ConfigurationValue { id: customSetting; key: "/apps/harbour-contacts64/custom"; defaultValue: "" }
     ConfigurationValue { id: nameSetting; key: "/apps/harbour-contacts64/names"; defaultValue: "first" }
     ConfigurationValue { id: sortSetting; key: "/apps/harbour-contacts64/sort"; defaultValue: "first" }
+    ConfigurationValue { id: orderSetting; key: "/apps/harbour-contacts64/order"; defaultValue: "az" }
     ConfigurationValue { id: fieldSetting; key: "/apps/harbour-contacts64/fields"; defaultValue: "phones" }
     // Which SIM CALL uses.
     ConfigurationValue { id: simSetting; key: "/apps/harbour-contacts64/sim"; defaultValue: "default" }
@@ -69,6 +70,9 @@ Item {
     function toggleNames() { nameSetting.value = lastNameFirst ? "first" : "last" }
     function toggleSort() { sortSetting.value = sortByLast ? "first" : "last" }
 
+    readonly property bool reverse: orderSetting.value === "za"
+    function toggleOrder() { orderSetting.value = reverse ? "az" : "za" }
+
     // Which SIM CALL uses: the phone's default, or one chosen here.
     readonly property var simChoices: ["default", "sim1", "sim2"]
     readonly property string callSim: simChoices.indexOf(simSetting.value) >= 0 ? simSetting.value : "default"
@@ -101,11 +105,34 @@ Item {
         themeSetting.value = "c64"
         nameSetting.value = "first"
         sortSetting.value = "first"
+        orderSetting.value = "az"
         fieldSetting.value = "phones"
         simSetting.value = "default"
         customSetting.value = ""
         wrapSetting.value = "wrap"
         debug = false
+    }
+
+    // For BACKUP and RESTORE. A missing or unknown value is left as it is.
+    function exportSettings() {
+        return { theme: String(themeSetting.value), custom: String(customSetting.value),
+                 names: String(nameSetting.value), sort: String(sortSetting.value), order: String(orderSetting.value),
+                 fields: String(fieldSetting.value), sim: String(simSetting.value),
+                 wrap: String(wrapSetting.value) }
+    }
+    function importSettings(s) {
+        if (!s) return
+        function one(setting, value, choices) { if (choices.indexOf(value) >= 0) setting.value = value }
+        if (typeof s.custom === "string" && (s.custom === "" || Colors.parse(s.custom, colorRoles)))
+            customSetting.value = s.custom
+        one(themeSetting, s.theme, Object.keys(themes).concat(["custom"]))
+        one(nameSetting, s.names, ["first", "last"])
+        one(sortSetting, s.sort, ["first", "last"])
+        one(orderSetting, s.order, ["az", "za"])
+        one(simSetting, s.sim, simChoices)
+        one(wrapSetting, s.wrap, ["wrap", "scroll"])
+        if (validFields(s.fields)) fieldSetting.value = s.fields
+        draft = null
     }
 
     // The three presets, then CUSTOM.
