@@ -2,7 +2,7 @@
 import QtQuick 2.6
 
 Command {
-    label: qsTr("EXPORT")
+    label: qsTr("SAVE TO FILE")
     function run() {
         host.exporter.runOne()
     }

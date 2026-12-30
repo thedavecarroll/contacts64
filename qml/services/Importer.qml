@@ -60,7 +60,7 @@ Item {
             refresh()
             if (waitingFor !== n) return
             waitingFor = -1
-            if (text === null) host.message = qsTr("IMPORT ?SIM NOT READ")
+            if (text === null) host.message = qsTr("LOAD ?SIM NOT READ")
             else show(text)
         }
         ofono("/ril_" + n, "org.ofono.Phonebook").typedCall("Import", [],
@@ -89,18 +89,18 @@ Item {
     function screenChanged() {
         if (host.screen === "import") return
         waitingFor = -1
-        if (host.message === qsTr("IMPORT READING")) host.message = ""
+        if (host.message === qsTr("LOAD READING")) host.message = ""
     }
 
     property int waitingFor: -1          // a SIM chosen while it was still being read
     function load(i) {
         var source = sources[i]
         if (!source) return
-        host.message = qsTr("IMPORT READING")
+        host.message = qsTr("LOAD READING")
         if (source.sim < 0) Files.read(source.path, host.safe(show))
         else if (typeof simText[source.sim] === "string") show(simText[source.sim])
         else if (simState[source.sim] !== qsTr("READING")) {     // failed before: try again
-            host.message = qsTr("IMPORT ?SIM NOT READ")
+            host.message = qsTr("LOAD ?SIM NOT READ")
             readSim(source.sim)
         } else waitingFor = source.sim
     }
@@ -133,7 +133,7 @@ Item {
         })
         found = keep
         host.log("INFO ", "IMPORT READ " + keep.length + " NEW " + picked + " SKIPPED " + skipped)
-        if (!keep.length) { host.message = qsTr("IMPORT ?NOTHING FOUND"); return }
+        if (!keep.length) { host.message = qsTr("LOAD ?NOTHING FOUND"); return }
         host.message = ""
         host.importAt = 0
         host.menu = -1
@@ -209,7 +209,7 @@ Item {
     // LOAD: saves the chosen entries, a few at a time.
     function run() {
         if (busy) return
-        if (!picked) { host.message = qsTr("IMPORT ?NONE CHOSEN"); return }
+        if (!picked) { host.message = qsTr("LOAD ?NONE CHOSEN"); return }
         if (toGoogle && !googleReady) { toGoogle = false; host.message = qsTr("GOOGLE ?NOT SYNCING"); return }
         var all = []
         for (var i = 0; i < list.count; i++)
@@ -219,7 +219,7 @@ Item {
         host.sync.mark()
         total = all.length
         host.log("INFO ", "IMPORT " + total + (toGoogle ? " TO GOOGLE" : " TO PHONE"))
-        done = toGoogle ? qsTr("IMPORTED %1 TO GOOGLE").arg(total) : qsTr("IMPORTED %1 TO PHONE").arg(total)
+        done = toGoogle ? qsTr("LOADED %1 TO GOOGLE").arg(total) : qsTr("LOADED %1 TO PHONE").arg(total)
         host.screen = "list"
         host.menu = -1
         saver.start()
@@ -232,12 +232,12 @@ Item {
         if (!host.contacts.model.savePeople(batch)) {
             saver.stop()
             queue = []
-            host.message = qsTr("IMPORT ?FAILED")
+            host.message = qsTr("LOAD ?FAILED")
             host.log("ERROR", "IMPORT FAILED")
         } else {
             if (!queue.length) saver.stop()
             // Each save that succeeds shows savedText, so it follows the progress.
-            host.contacts.savedText = queue.length ? qsTr("IMPORTING %1 OF %2").arg(total - queue.length).arg(total) : done
+            host.contacts.savedText = queue.length ? qsTr("LOADING %1 OF %2").arg(total - queue.length).arg(total) : done
             if (queue.length) host.message = host.contacts.savedText     // the end waits for its sync
         }
     }

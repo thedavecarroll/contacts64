@@ -1,11 +1,11 @@
 # Contacts64
 
 A text-only contacts app that looks like a Commodore 64, for the Commodore Callback 8020.
-It is an early build.
 
 ## What it does
 
 - Lists your phone's contacts by name, with favorites first.
+Contacts that are only in a switched-off account are hidden; restart the app after switching in Settings.
 `FAVORITE` on a contact adds it; `UNFAVORITE` takes it out.
 - Finds a contact by name, company or number.
 - Shows a contact's details, and whether it is saved on the phone or in Google.
@@ -24,7 +24,7 @@ The phone may also sync on its own after you save.
 
 ## What it doesn't do yet
 
-`IMPORT` reads SIMs and `.vcf` files only; there is no CSV import yet.
+`LOAD` reads SIMs and `.vcf` files only; there is no CSV import yet.
 
 ## Keys
 
@@ -36,8 +36,8 @@ The phone may also sync on its own after you save.
 | Right soft key | Jump to the commands, and back |
 | Left soft key | Go back; delete a letter while typing |
 
-On the list, `SYS` holds `FIND`, `NEW`, `IMPORT`, `EXPORT`, `SYNC` and `SETUP`.
-`HELP` sits beside it, with `LOG`, `DIAG`, `BUG REPORT` and `ABOUT` inside.
+On the list, `SYS` holds `FIND`, `ADD`, `SYNC`, `LOAD`, `SAVE` and `SETUP`.
+`HELP` sits beside it, with `DIAG`, `LOG`, `BUG REPORT` and `ABOUT` inside.
 `MORE` above the commands means there is more to scroll to.
 
 ## Setup
@@ -46,22 +46,30 @@ On the list, `SYS` holds `FIND`, `NEW`, `IMPORT`, `EXPORT`, `SYNC` and `SETUP`.
 It sets:
 
 - The theme.
-- How names show and sort.
+- How names show and sort, A-Z or Z-A.
 - Which details a contact shows before `SHOW ALL`.
 - Whether long lines wrap or scroll (`TEXT`).
 - Whether the debug log is on (`DEBUG`). It turns off again when the app closes.
 - Which SIM `CALL` uses.
 Only a SIM registered on a network is offered, and `CALL` uses the default if the chosen one is not.
 - How often the phone syncs your contacts: every hour, every 12 hours, daily or off.
+- Whether Google contacts are on (`GOOGLE CONTACTS`).
+Only contacts are switched; mail and calendar are left alone.
 
 `CALL` dials at once, without the phone asking first, and the app comes back when that call ends.
 
-The sync choice changes the phone's own setting for contacts, so it stays after the app is removed.
+The sync and `GOOGLE CONTACTS` choices change the phone's own settings, so they stay after the app is removed.
 The other choices change only what this app displays and which SIM it calls with.
 They are saved under `/apps/harbour-contacts64/`; a missing or invalid value uses the default.
 They likely survive uninstalling.
-`RESET` in `SETUP` restores the defaults, or run `dconf reset -f /apps/harbour-contacts64/` on the phone.
-Neither changes the sync schedule.
+`RESET ALL` in `SETUP` restores the defaults, or run `dconf reset -f /apps/harbour-contacts64/` on the phone.
+Neither changes the sync schedule or `GOOGLE CONTACTS`.
+
+### Backup and restore
+
+`BACKUP` in `SETUP` writes the app's settings, with the date, to `contacts64-config.json` in Documents.
+It asks before replacing an earlier backup. `RESTORE` reads it back, after asking.
+The file holds no contact data. `DEBUG`, the sync schedule and `GOOGLE CONTACTS` are not in it.
 
 ### Custom colors
 
@@ -73,7 +81,8 @@ Values that would make text unreadable are skipped.
 
 ## Logs and privacy
 
-`HELP` → `LOG` shows the app log, the phone's sync history and the debug log.
+`HELP` → `LOG` shows the app log, with tabs for the phone's sync history (`SYNC`) and the debug log (`DEBUG`).
+Left and right change tabs; up and down scroll.
 `DEBUG` in `SETUP` turns on the debug log until the app closes.
 The app keeps one log a day in Documents on the phone, `contacts64-mon.log` to `contacts64-sun.log`,
 and the debug log as `contacts64-debug-mon.log` and so on, so it holds seven days at most.
@@ -100,9 +109,9 @@ The contact list refreshes after every sync.
 `SYS`, then `FIND`, and type part of a name, company or number.
 Press center select or down to leave the field, then choose a match.
 
-## Importing contacts
+## Loading contacts
 
-1. `SYS`, then `IMPORT`.
+1. `SYS`, then `LOAD`.
 2. Choose a SIM, shown with the number of contacts on it, or a `.vcf` file in Documents, Downloads or at the top of a memory card.
 3. Set `TO:` to `PHONE` or `GOOGLE`.
 Google is offered only when contact sync is on, two-way and working.
@@ -115,12 +124,12 @@ The file and the SIM are only read.
 vCard 2.1, 3.0 and 4.0 files are read.
 Pictures, sounds, keys, locations, instant-message accounts and groups are not imported.
 
-## Exporting contacts
+## Saving contacts to a file
 
-1. `SYS`, then `EXPORT`.
-2. Choose `ALL`, or `SELECT`, mark contacts and choose `EXPORT`.
+1. `SYS`, then `SAVE`.
+2. Choose `ALL`, or `SELECT`, mark contacts and choose `SAVE`.
 
-`EXPORT` on a contact writes that one.
+`SAVE TO FILE` on a contact writes that one.
 
 The file is written to Documents, named with the date and time.
 It holds your contacts' details, so keep it private; the app cannot delete it.
@@ -140,9 +149,12 @@ Dates are typed as `YYYYMMDD`.
 Open it, choose `DELETE`, check where it will be deleted from, then `YES`.
 There is no undo in the app; Google keeps deleted contacts in its bin for a while.
 
+For a contact saved on both the phone and Google, `PHONE ONLY` deletes just the phone copy.
+Details held only on that copy are lost, so export the contact first if unsure.
+
 ## Adding a contact
 
-1. `SYS`, then `NEW`.
+1. `SYS`, then `ADD`.
 2. Pick a field, press center select, type, and press center select again.
 3. Choose `SAVE`.
 

@@ -18,12 +18,12 @@ QtObject {
     property var commands: null
 
     readonly property var menus: ({
-        list: host.sysOpen ? ["FIND", "NEW", "IMPORT", "EXPORT", "SYNC", "SETUP"] : ["SYS", "HELP"],
+        list: host.sysOpen ? ["FIND", "NEW", "SYNC", "IMPORT", "EXPORT", "SETUP"] : ["SYS", "HELP"],
         contact: ["EDIT", "DELETE", "SHOW ALL", "FAVORITE", "EXPORT ONE", "RETURN"],
-        help: ["LOG", "DIAG", "BUG", "ABOUT", "RETURN"],
+        help: ["DIAG", "LOG", "BUG", "ABOUT", "RETURN"],
         bug: ["QR", "RETURN"],
-        logmenu: ["RETURN"],
-        setup: ["RESET", "RETURN"],
+        setup: ["BACKUP", "RESTORE", "RESET", "RETURN"],
+        askconfig: ["CONFIG YES", "CONFIG NO"],
         find: ["RETURN"],
         about: ["RETURN"],
         themes: host.customShown ? ["SAVE THEME", "DROP THEME", "RETURN"] : ["RETURN"],
@@ -37,7 +37,7 @@ QtObject {
         importlist: ["LOAD", "MARK ALL", "MARK NONE", "CANCEL"],
         "export": ["ALL", "SELECT", "RETURN"],
         exportlist: ["EXPORT SELECTED", "RETURN"],
-        confirm: ["YES", "NO"]
+        confirm: host.contacts.bothPlaces ? ["YES", "NO", "PHONE ONLY"] : ["YES", "NO"]
     })
 
     // Each command is its own file in commands/; the menus above list them by name.
@@ -77,10 +77,7 @@ QtObject {
             host.prefs.draft = null
             host.screen = "setup"; host.menu = -1; host.clearNotice(); return
         }
-        if (host.screen === "logs" || host.screen === "synclog" || host.screen === "debuglog") {
-            host.screen = "logmenu"; host.menu = -1; host.clearNotice(); return
-        }
-        if (host.screen === "logmenu" || host.screen === "diag" || host.screen === "about" || host.screen === "bug") {
+        if (isLog() || host.screen === "diag" || host.screen === "about" || host.screen === "bug") {
             host.menu = host.helpItem
             host.screen = "help"; host.clearNotice(); return
         }
@@ -91,6 +88,7 @@ QtObject {
         if (host.screen === "contact" && host.fromFind) {
             host.screen = "find"; host.menu = -1; host.clearNotice(); findView.search(); return
         }
+        if (host.screen === "askconfig") { host.clearNotice(); host.backup.leave(); return }
         if (host.screen === "confirm") { host.screen = "contact"; host.menu = -1; host.clearNotice(); return }
         var from = host.screen
         if (from === "setup") host.prefs.setupDone = true
@@ -99,6 +97,10 @@ QtObject {
         host.clearNotice()
         host.menu = from === "help" ? 1 : -1      // back on HELP
         listView.positionViewAtIndex(host.row, ListView.Contain)
+    }
+
+    function isLog() {
+        return host.screen === "logs" || host.screen === "synclog" || host.screen === "debuglog"
     }
 
     function closeSys() {
@@ -117,7 +119,6 @@ QtObject {
             else if (host.screen === "form") host.editing = host.field
             else if (host.screen === "setup") setupView.change(1)
             else if (host.screen === "themes") themeView.select()
-            else if (host.screen === "logmenu") host.openLog(host.logRow)
             else if (host.screen === "addfield") addView.choose(host.addRow)
             else if (host.screen === "import") host.importer.load(host.importRow)
             else if (host.screen === "importlist") importView.select(host.importAt)
@@ -146,11 +147,10 @@ QtObject {
         var beside = host.menu >= 0 ? menuBeside(step) : -1
         if (beside >= 0) { host.menu = beside; return }
         var items = menus[host.screen].length
-        var rows = host.screen === "list" ? host.contacts.model.count
+        var rows = host.screen === "list" ? host.contacts.order.length
                  : host.screen === "contact" ? host.contacts.details.length
                  : host.screen === "form" ? host.contacts.drafts.count
                  : host.screen === "setup" ? setupView.rows
-                 : host.screen === "logmenu" ? 3
                  : host.screen === "themes" ? themeView.rows()
                  : host.screen === "addfield" ? addView.choices.length
                  : host.screen === "import" ? host.importer.sources.length
@@ -161,7 +161,6 @@ QtObject {
                : host.screen === "list" ? host.row
                : host.screen === "form" ? host.field
                : host.screen === "setup" ? host.setupRow
-               : host.screen === "logmenu" ? host.logRow
                : host.screen === "themes" ? host.themeRow
                : host.screen === "addfield" ? host.addRow
                : host.screen === "import" ? host.importRow
@@ -175,7 +174,6 @@ QtObject {
             if (host.screen === "list") { host.row = at; listView.positionViewAtIndex(at, ListView.Contain) }
             else if (host.screen === "form") { host.field = at; formView.positionViewAtIndex(at, ListView.Contain) }
             else if (host.screen === "themes") themeView.focusRow(at)
-            else if (host.screen === "logmenu") host.logRow = at
             else if (host.screen === "import") host.importRow = at
             else if (host.screen === "importlist") { host.importAt = at; importView.showRow(at) }
             else if (host.screen === "exportlist") { host.exportAt = at; exportView.positionViewAtIndex(at, ListView.Contain) }
@@ -198,14 +196,19 @@ QtObject {
     // Right soft key: to the commands from anywhere, and back to the same place.
     function softMenu() {
         host.clearNotice()
-        var hasRows = ["list", "contact", "form", "setup", "logmenu", "themes", "find", "addfield", "import", "importlist", "exportlist"].indexOf(host.screen) >= 0
+        var hasRows = ["list", "contact", "form", "setup", "logs", "synclog", "debuglog", "themes", "find", "addfield", "import", "importlist", "exportlist"].indexOf(host.screen) >= 0
         // On the delete question it rests on NO, never on YES.
-        host.menu = host.screen === "confirm" ? 1 : hasRows && host.menu >= 0 ? -1 : 0
+        host.menu = host.screen === "confirm" || host.screen === "askconfig" ? 1 : hasRows && host.menu >= 0 ? -1 : 0
         host.sysOpen = false           // SYS opens only when selected
     }
 
     function sideways(step, held) {
-        if (host.menu >= 0) {
+        if (isLog()) {                 // the tabs, wherever the focus is
+            var tab = ["logs", "synclog", "debuglog"].indexOf(host.screen)
+            host.clearNotice()
+            host.openLog((tab + step + 3) % 3)
+        }
+        else if (host.menu >= 0) {
             host.clearNotice()
             var items = menus[host.screen].length
             host.menu = (host.menu + step + items) % items
@@ -228,8 +231,8 @@ QtObject {
     }
 
     function turnPage(step) {
-        if (host.screen !== "list" || host.menu >= 0 || !host.contacts.model.count) return
-        host.row = Math.max(0, Math.min(host.contacts.model.count - 1, host.row + step * 8))
+        if (host.screen !== "list" || host.menu >= 0 || !host.contacts.order.length) return
+        host.row = Math.max(0, Math.min(host.contacts.order.length - 1, host.row + step * 8))
         listView.positionViewAtIndex(host.row, ListView.Beginning)
     }
 

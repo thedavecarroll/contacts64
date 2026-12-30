@@ -2,7 +2,7 @@
 import QtQuick 2.6
 
 Command {
-    label: qsTr("RESET")
+    label: qsTr("RESET ALL")
     function run() {
         host.prefs.resetSettings()
         host.row = 0

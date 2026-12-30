@@ -93,19 +93,42 @@ Item {
 
     function nameOf(p) { return Names.shown(p, host.prefs.lastNameFirst) }
 
+    property bool copiesPending: false
+    property int copyTries: 0
+
+    // True if every copy of a contact is in an account that is switched off.
+    function switchedOff(p, on) {
+        if (!p.constituents.length) {
+            p.fetchConstituents()            // arrives later; listed until then
+            copiesPending = true
+            return false
+        }
+        for (var i = 0; i < p.constituents.length; i++) {
+            var part = people.personById(p.constituents[i])
+            if (!part) return false
+            var book = part.addressBook
+            if (book.isLocal || !book.accountId || on[book.accountId]) return false
+        }
+        return true
+    }
+
     function resort() {
-        var keys = []
+        var keys = [], on = host.sync.enabledAccounts()
+        copiesPending = false
         for (var i = 0; i < people.count; i++) {
             var p = people.personByRow(i)
+            if (p && switchedOff(p, on)) continue
             keys.push({ row: i, id: p ? p.id : 0, favorite: p && p.favorite ? 1 : 0,
                         key: Names.sortKey(p, host.prefs.sortByLast) })
         }
-        keys.sort(function(a, b) { return b.favorite - a.favorite || a.key.localeCompare(b.key) || a.row - b.row })
+        keys.sort(function(a, b) { return b.favorite - a.favorite || a.key.localeCompare(b.key) * (host.prefs.reverse ? -1 : 1) || a.row - b.row })
         favorites = keys.filter(function(k) { return k.favorite }).length
         order = keys.map(function(k) { return k.row })
         for (var n = 0; focusId && n < keys.length; n++)
             if (keys[n].id === focusId) host.row = n
         if (host.row >= order.length) host.row = Math.max(0, order.length - 1)
+        if (!copiesPending) copyTries = 0
+        else if (++copyTries < 30) recheck.restart()
     }
 
     // The address books a contact comes from. A shown contact merges one or more.
@@ -205,17 +228,39 @@ Item {
         return found
     }
 
+    property bool bothPlaces: false      // the shown contact has a phone copy and a Google copy
+    property var trimmed: null           // the contact whose phone copy is being deleted
+    property var trimmedIds: []
+
+    // The ids of a contact's copies that are on the phone, or else in Google.
+    function copiesIn(p, phone) {
+        var found = []
+        for (var i = 0; i < p.constituents.length; i++) {
+            var part = people.personById(p.constituents[i])
+            if (part && (phone ? part.addressBook.isLocal : host.sync.isGoogle(part.addressBook)))
+                found.push(p.constituents[i])
+        }
+        return found
+    }
+
+    function checkPlaces() {
+        bothPlaces = !!person && copiesIn(person, true).length > 0 && copiesIn(person, false).length > 0
+    }
+
     // The database refuses to delete the merged entry that is shown, so each copy behind it
     // (phone, Google) is deleted instead. False if there is nothing to delete.
-    function deletePerson() {
+    function deletePerson(phoneOnly) {
         var p = person
         if (!p) return false
         var queue = []
-        for (var i = 0; i < p.constituents.length; i++) queue.push(p.constituents[i])
+        if (phoneOnly) queue = copiesIn(p, true)
+        else for (var i = 0; i < p.constituents.length; i++) queue.push(p.constituents[i])
         if (!queue.length) return false
         host.log("DEBUG", "DELETE CONTACT #" + p.id + " COPIES " + queue.length)
         removingId = p.id
-        changeSynced = onGoogle(p)
+        changeSynced = !phoneOnly && onGoogle(p)
+        trimmed = phoneOnly ? p : null
+        trimmedIds = phoneOnly ? queue.slice() : []
         host.sync.mark()
         person = null
         details = []
@@ -231,13 +276,14 @@ Item {
     function removeNext() {
         if (!removeQueue.length) {
             remover.stop()
-            var left = false
-            for (var i = 0; !left && i < people.count; i++) {
+            var left = !!trimmed && trimmedIds.some(function(id) { return trimmed.constituents.indexOf(id) >= 0 })
+            for (var i = 0; !trimmed && !left && i < people.count; i++) {
                 var shown = people.personByRow(i)
                 left = !!shown && shown.id === removingId
             }
             if (left) host.message = qsTr("CONTACT ?NOT DELETED")
-            else host.sync.report(qsTr("CONTACT DELETED"), changeSynced)
+            else host.sync.report(trimmed ? qsTr("PHONE COPY DELETED") : qsTr("CONTACT DELETED"), changeSynced)
+            if (trimmed) resortSoon.restart()     // it may now be hidden
             host.log(left ? "ERROR" : "INFO ", left ? "DELETE FAILED" : "DELETE OK")
             return
         }
@@ -245,6 +291,7 @@ Item {
         var part = people.personById(queue.shift())
         removeQueue = queue
         if (part) { people.removePerson(part); host.log("INFO ", "REMOVE SENT") }
+        if (trimmed) trimmed.fetchConstituents()     // read again, to see that the copy went
     }
 
     // Details can arrive after the screen opens.
@@ -266,6 +313,7 @@ Item {
 
     ContactEditor { id: editor; store: editor.parent }
     Timer { id: remover; interval: 2000; repeat: true; onTriggered: store.host.safe(store.removeNext)() }
+    Timer { id: recheck; interval: 500; onTriggered: store.host.safe(store.resort)() }
     Timer { id: resortSoon; interval: 100; onTriggered: store.host.safe(store.resort)() }
 
     PeopleModel {

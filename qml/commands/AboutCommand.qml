@@ -6,5 +6,6 @@ Command {
     function run() {
         host.screen = "about"
         host.menu = 0
+        host.nav.logs.positionViewAtBeginning()
     }
 }

@@ -238,6 +238,13 @@ Item {
         books.active = true
     }
 
+    // The accounts whose contacts are switched on.
+    function enabledAccounts() {
+        var on = {}, list = books.item
+        for (var i = 0; list && i < list.count; i++) on[list.itemAt(i).accountId] = true
+        return on
+    }
+
     function isGoogle(book) {
         return !!book && !!book.extendedMetaData
             && book.extendedMetaData.resourceName === "contactGroups/myContacts"
@@ -274,6 +281,7 @@ Item {
             model: AddressBookModel {}
             Item {
                 // The model lists only enabled address books.
+                readonly property int accountId: model.addressBook.accountId
                 Component.onDestruction: if (syncer.googleBook && syncer.isGoogle(model.addressBook))
                     syncer.googleBook = null
                 Component.onCompleted: if (syncer.isGoogle(model.addressBook)) {

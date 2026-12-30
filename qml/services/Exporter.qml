@@ -38,7 +38,7 @@ Item {
             var p = person(i)
             if (p && (all || chosen[p.id])) list.push(p)
         }
-        if (!list.length) { host.message = qsTr("EXPORT ?NONE CHOSEN"); return }
+        if (!list.length) { host.message = qsTr("SAVE ?NONE CHOSEN"); return }
         host.screen = "list"
         host.menu = -1
         begin(list)
@@ -54,7 +54,7 @@ Item {
         list.forEach(function(p) { p.ensureComplete() })      // details are read as needed
         queue = list
         tries = 0
-        host.message = qsTr("EXPORTING %1").arg(list.length)
+        host.message = qsTr("SAVING %1").arg(list.length)
         reader.start()
     }
 
@@ -76,7 +76,7 @@ Item {
     function fail(why) {
         reader.stop()
         queue = []
-        host.message = qsTr("EXPORT ?FAILED")
+        host.message = qsTr("SAVE ?FAILED")
         host.log("ERROR", "EXPORT FAILED " + why)
     }
 
@@ -85,7 +85,7 @@ Item {
         queue = []
         Files.read(path, host.safe(function(written) {
             if (!written) return fail("NOT WRITTEN")
-            host.message = qsTr("EXPORTED %1 TO\nDOCUMENTS").arg(count)
+            host.message = qsTr("SAVED %1 TO\nDOCUMENTS").arg(count)
             host.log("INFO ", "EXPORTED " + count)
         }))
     }

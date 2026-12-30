@@ -52,6 +52,11 @@ entries = [
        0o040755 if f.is_dir() else 0o100644, b"" if f.is_dir() else f.read_bytes())
       for f in sorted((ROOT / "qml").rglob("*"), key=lambda p: p.as_posix()) if f.is_dir() or f.suffix in (".qml", ".js")],
 ]
+# Compiled translations, if there are any. The phone loads <name>-<language>.qm by itself.
+translations = sorted((ROOT / "translations").glob(NAME + "-*.qm"))
+if translations:
+    entries.append((app + "/translations", 0o040755, b""))
+    entries += [(app + "/translations/" + f.name, 0o100644, f.read_bytes()) for f in translations]
 entries += [("/usr/share/icons/hicolor/%dx%d/apps/%s.png" % (n, n, NAME), 0o100644,
              (ROOT / "icons" / ("%dx%d.png" % (n, n))).read_bytes()) for n in (86, 108, 128, 172)]
 paths = [e[0] for e in entries]

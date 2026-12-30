@@ -1,4 +1,4 @@
-// A log, the diagnostics, the sync history or the bug report, a line at a time.
+// A log, the diagnostics, the sync history, the bug report or ABOUT, a line at a time.
 import QtQuick 2.6
 import "../components"
 
@@ -31,6 +31,10 @@ ListView {
          : host.screen === "debuglog" ? (host.debugText.trim() || qsTr("NOTHING LOGGED")).split("\n")
          : host.screen === "diag" ? host.diagLines
          : host.screen === "bug" ? host.bugLines
+         : host.screen === "about" ? qsTr("FOR THE COMMODORE\nCALLBACK 8020.\n \n"
+               + "BY DAVE CARROLL\nMIT LICENSE, 2026\nMADE WITH CLAUDE CODE\n"
+               + "GITHUB.COM/THEDAVECARROLL\n  /CONTACTS64\n \n"
+               + "NOT MADE OR ENDORSED BY\nCOMMODORE OR JOLLA.").split("\n")
          : host.screen === "synclog" ? host.sync.rawSync.trim().split("\n") : []
     delegate: Line {
         width: view.width

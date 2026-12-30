@@ -12,5 +12,6 @@ Line {
     wrapMode: Text.Wrap
     text: qsTr("DELETE FROM:") + "\n  " + places + (who ? " (" + who + ")" : "") + "\n\n"
           + (googleStays ? qsTr("GOOGLE IS NOT SYNCING:\nIT MAY STAY THERE.") + "\n\n" : "")
+          + (host.contacts.bothPlaces ? qsTr("PHONE ONLY KEEPS THE\nGOOGLE COPY.") + "\n\n" : "")
           + qsTr("ARE YOU SURE?")
 }

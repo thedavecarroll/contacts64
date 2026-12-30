@@ -110,6 +110,19 @@ scp 'defaultuser@<phone-address>:Documents/contacts64-*.log' <folder>
 
 ## Localization
 
-The screen text is US English, written in the code.
+The screen text is US English, written in the code inside `qsTr()`.
 Command and `DIAG` names stay fixed in the code; `commandText` and `labelText` hold what is shown.
-No translation files are built or loaded yet, so another language needs that added.
+Logs and the diagnostics in a bug report stay in English.
+
+To add a language, you need Qt Linguist's `lupdate` and `lrelease`:
+
+```sh
+lupdate qml -ts translations/harbour-contacts64-de.ts
+# translate the file, then:
+lrelease translations/harbour-contacts64-de.ts
+```
+
+Commit the `.ts` and `.qm` files. `build-rpm.py` packages every `.qm` file,
+and the phone picks the one for its language.
+Screen lines are about 25 characters wide, so keep translations short and check them on the phone.
+This has not been tried with a real language yet.

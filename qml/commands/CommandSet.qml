@@ -12,6 +12,11 @@ Item {
         "CANCEL": cancelCommand,
         "NO": noCommand,
         "YES": yesCommand,
+        "BACKUP": backupCommand,
+        "RESTORE": restoreCommand,
+        "CONFIG YES": configYesCommand,
+        "CONFIG NO": configNoCommand,
+        "PHONE ONLY": phoneOnlyCommand,
         "FIND": findCommand,
         "NEW": newCommand,
         "IMPORT": importCommand,
@@ -48,6 +53,11 @@ Item {
     CancelCommand { id: cancelCommand; host: all.host }
     NoCommand { id: noCommand; host: all.host }
     YesCommand { id: yesCommand; host: all.host }
+    BackupCommand { id: backupCommand; host: all.host }
+    RestoreCommand { id: restoreCommand; host: all.host }
+    ConfigYesCommand { id: configYesCommand; host: all.host }
+    ConfigNoCommand { id: configNoCommand; host: all.host }
+    PhoneOnlyCommand { id: phoneOnlyCommand; host: all.host }
     FindCommand { id: findCommand; host: all.host }
     NewCommand { id: newCommand; host: all.host }
     ImportCommand { id: importCommand; host: all.host }

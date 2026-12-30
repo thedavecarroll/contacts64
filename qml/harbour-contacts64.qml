@@ -35,7 +35,7 @@ ApplicationWindow {
             readonly property color border: app.edge
             readonly property int cell: 16
 
-            property string screen: "list"       // list, contact, form, help, setup, themes, about, diag, logmenu, logs, synclog, debuglog, bug
+            property string screen: "list"       // list, contact, form, help, setup, themes, about, diag, logs, synclog, debuglog, bug
             property string message: ""          // the status line
             property int row: 0                  // focused contact
             property int menu: -1                // focused menu item, -1 when a row has focus
@@ -52,7 +52,6 @@ ApplicationWindow {
             property bool finding: false         // typing in the FIND field
             property int found: 0                // focused line in FIND: 0 is the field
             property bool fromFind: false        // the open contact was chosen in FIND
-            property int logRow: 0               // focused line on LOG
             property int setupRow: 0             // focused line in Setup
             property int themeRow: 0             // 0-2 presets, 3 CUSTOM, then its six colors
             property int channel: 0              // red, green or blue on a color line
@@ -65,6 +64,8 @@ ApplicationWindow {
             readonly property alias contacts: contactStore
             readonly property alias sync: syncService
             readonly property alias calls: callService
+            readonly property alias google: googleSwitch
+            readonly property alias backup: configBackup
             readonly property alias importer: importService
             readonly property alias exporter: exportService
             readonly property alias nav: navigation
@@ -74,6 +75,7 @@ ApplicationWindow {
             readonly property alias debugPath: debugLog.path
             readonly property bool logShown: screen === "logs" || screen === "synclog"
                 || screen === "debuglog" || screen === "diag" || screen === "bug"
+                || screen === "about"
             property var bugLines: []            // the BUG REPORT screen
             property string bugLink: ""          // and what its QR code holds
             readonly property string bugDiag: bugChecks.item ? bugChecks.item.summary : ""
@@ -113,7 +115,7 @@ ApplicationWindow {
 
             // Run on any input. Clears any final status, not a sync still in progress.
             function clearNotice() {
-                if (!importer.busy && !exporter.busy && !sync.held && !(sync.holding && message === sync.result) && message !== qsTr("IMPORT READING")
+                if (!importer.busy && !exporter.busy && !sync.held && !(sync.holding && message === sync.result) && message !== qsTr("LOAD READING")
                         && message !== qsTr("SYNC STARTING") && message !== qsTr("SYNC RUNNING")
                         && message !== qsTr("CONTACT DELETING")) message = ""
             }
@@ -185,7 +187,7 @@ ApplicationWindow {
             // 0 the app log, 1 the phone's sync history, 2 the debug log.
             function openLog(i) {
                 screen = ["logs", "synclog", "debuglog"][i]
-                menu = 0
+                menu = -1
                 if (i === 1) { sync.readRawSync(); logView.positionViewAtBeginning() }
                 else logView.positionViewAtEnd()
             }
@@ -216,6 +218,8 @@ ApplicationWindow {
                 onJobStatus: if (checks.item) checks.item.syncStatus(name, status, more)
             }
             CallService { id: callService; host: page }
+            GoogleSwitch { id: googleSwitch; host: page }
+            ConfigBackup { id: configBackup; host: page }
             Importer { id: importService; host: page }
             Exporter { id: exportService; host: page }
             CommandSet { id: commandSet; host: page }
@@ -311,6 +315,7 @@ ApplicationWindow {
                     }
 
                     ImportSources {
+                        id: importSources
                         host: page
                         anchors { top: header.bottom; bottom: footer.top; left: parent.left; right: parent.right }
                         visible: page.screen === "import"
@@ -345,12 +350,6 @@ ApplicationWindow {
                         visible: page.logShown
                     }
 
-                    LogMenu {
-                        host: page
-                        anchors { top: header.bottom; left: parent.left; right: parent.right }
-                        visible: page.screen === "logmenu"
-                    }
-
                     HelpText {
                         anchors { top: header.bottom; left: parent.left; right: parent.right }
                         visible: page.screen === "help"
@@ -363,9 +362,13 @@ ApplicationWindow {
                         visible: page.screen === "setup"
                     }
 
-                    AboutText {
+                    Line {
                         anchors { top: header.bottom; left: parent.left; right: parent.right }
-                        visible: page.screen === "about"
+                        visible: page.screen === "askconfig"
+                        wrapMode: Text.Wrap
+                        text: configBackup.asking === "overwrite"
+                              ? qsTr("A BACKUP FROM\n%1\nEXISTS.\n\nOVERWRITE IT?").arg(configBackup.date)
+                              : qsTr("RESTORE SETUP FROM\n%1?").arg(configBackup.date)
                     }
 
                     ThemeList {
@@ -388,6 +391,10 @@ ApplicationWindow {
                             : page.screen === "form" ? form
                             : page.screen === "setup" ? setupList
                             : page.screen === "themes" ? themeList
+                            : page.screen === "import" ? importSources
+                            : page.screen === "importlist" ? importList
+                            : page.screen === "exportlist" ? exportList
+                            : page.screen === "addfield" ? addList
                             : page.logShown ? logView : null
                     }
                 }

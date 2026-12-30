@@ -2,7 +2,7 @@
 import QtQuick 2.6
 
 Command {
-    label: qsTr("NEW")
+    label: qsTr("ADD")
     function run() {
         if (!host.contacts.fillForm(true)) return
         host.contacts.isNew = true

@@ -1,11 +1,9 @@
-// LOG: the list of logs.
+// LOG: opens the app log, with tabs for the others.
 import QtQuick 2.6
 
 Command {
     label: qsTr("LOG")
     function run() {
-        host.logRow = 0
-        host.screen = "logmenu"
-        host.menu = -1
+        host.openLog(0)
     }
 }
