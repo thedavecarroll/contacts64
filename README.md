@@ -11,6 +11,48 @@ Changes to Google contacts sync to your account.
 - [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 - [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build it on macOS or Windows.
 
+## Install
+
+1. On a computer, download the `.rpm` file from the [Releases page](https://github.com/thedavecarroll/contacts64/releases/latest).
+2. On the phone, allow installing untrusted software in Settings.
+3. Copy the file to the phone's Downloads folder and open it there to install it.
+   [Callback Command Center](https://github.com/darkuni/callback-command-center) by darkuni can also install it from your computer, by drag and drop.
+4. Start Contacts64 from its icon and accept the [permissions](#permissions) it asks for.
+
+To upgrade, uninstall the old version first.
+To remove the app, uninstall it as you would any other.
+Your contacts stay, and so do the logs and exports in Documents.
+Sync choices made in the app's `SETUP` are the phone's own settings, so they stay too.
+
+### Manual install from a terminal
+
+This needs developer mode on the phone, with a developer password and remote connection turned on.
+The commands are for release `0.1.0`; change the file name for a later one.
+
+1. From your computer, copy the file to the phone:
+
+   ```sh
+   scp harbour-contacts64-0.1.0-1.noarch.rpm defaultuser@<phone-address>:Downloads/
+   ```
+
+2. Connect to the phone, or open its Terminal app and skip this step:
+
+   ```sh
+   ssh defaultuser@<phone-address>
+   ```
+
+3. Install it, entering the developer password when asked:
+
+   ```sh
+   devel-su pkcon install-local ~/Downloads/harbour-contacts64-0.1.0-1.noarch.rpm
+   ```
+
+To remove it:
+
+```sh
+devel-su pkcon remove harbour-contacts64
+```
+
 ## Screenshots
 
 The contacts shown are made-up samples.
