@@ -1,7 +1,13 @@
 # Contacts64
 
+<img src="icons/172x172.png" width="96" alt="The Contacts64 icon">
+
 A text-only contacts app in the style of the Commodore 64, for the Commodore Callback 8020 (Sailfish OS).
 It works from the keypad, without needing the touch screen.
+
+> [!NOTE]
+> Tested on a Callback 8020 with Sailfish OS 5.3.0.27.\
+> Not made or endorsed by Commodore or Jolla.
 
 It works on your real contacts.
 **Before you install it, export a vCard backup of your contacts and copy it off the phone.**
@@ -11,13 +17,49 @@ Changes to Google contacts sync to your account.
 - [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 - [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build it on macOS or Windows.
 
+## Features
+
+- Contacts listed by name with favorites on top, and search by name, company or number.
+- Call from the app with a choice of SIM, or hand off to text and email.
+- Add, edit and delete contacts.
+- Load from `.vcf` files and SIMs, and save to `.vcf` files.
+- Google contact sync: start it, schedule it and see whether each change got there.
+- C64, VIC-20, Amiga and custom themes.
+
+[ABOUT.md](ABOUT.md#keys) lists the keys.
+
+## Screenshots
+
+The contacts shown are made-up samples.
+
+| Contacts | Contact | Edit |
+|---|---|---|
+| <img src="screenshots/list.png" width="200" alt="Contacts screen"> | <img src="screenshots/contact.png" width="200" alt="Contact screen"> | <img src="screenshots/edit.png" width="200" alt="Edit screen"> |
+
+| Load | Setup |
+|---|---|
+| <img src="screenshots/load.png" width="200" alt="Load screen"> | <img src="screenshots/setup.png" width="200" alt="Setup screen"> |
+
+Themes:
+
+| Amiga | VIC-20 | Custom |
+|---|---|---|
+| <img src="screenshots/theme-amiga.png" width="200" alt="Amiga screen"> | <img src="screenshots/theme-vic20.png" width="200" alt="VIC-20 screen"> | <img src="screenshots/theme-custom.png" width="200" alt="Custom screen"> |
+
 ## Install
 
 1. On a computer, download the `.rpm` file from the [Releases page](https://github.com/thedavecarroll/contacts64/releases/latest).
-2. On the phone, allow installing untrusted software in Settings.
-3. Copy the file to the phone's Downloads folder and open it there to install it.
-   [Callback Command Center](https://github.com/darkuni/callback-command-center) by darkuni can also install it from your computer, by drag and drop.
-4. Start Contacts64 from its icon and accept the [permissions](#permissions) it asks for.
+2. On the phone, go to **Settings → System → Untrusted software** and turn on **Allow untrusted software**.
+3. Connect the phone to your computer with a USB cable, unlock it and choose **MTP**.
+   Copy the file to the `Downloads` folder.
+   The [user guide](https://downloads.commodore.net/documentation/CC8020/callback-user-guide.pdf#page=79) covers USB transfer.
+4. On the phone, go to **Settings → System → Storage → User data**, press the right select key (**Options**)
+   and choose **File manager**. Open `Downloads`, choose the file and confirm.
+5. Turn **Allow untrusted software** off again.
+6. Start Contacts64 from its icon and accept the [permissions](#permissions) it asks for.
+
+[Callback Command Center](https://github.com/darkuni/callback-command-center) by darkuni can also install the file
+from your computer, by drag and drop.
 
 To upgrade, uninstall the old version first.
 To remove the app, uninstall it as you would any other.
@@ -53,24 +95,6 @@ To remove it:
 devel-su pkcon remove harbour-contacts64
 ```
 
-## Screenshots
-
-The contacts shown are made-up samples.
-
-| Contacts | Contact | Edit |
-|---|---|---|
-| <img src="screenshots/list.png" width="200" alt="Contacts screen"> | <img src="screenshots/contact.png" width="200" alt="Contact screen"> | <img src="screenshots/edit.png" width="200" alt="Edit screen"> |
-
-| Load | Setup |
-|---|---|
-| <img src="screenshots/load.png" width="200" alt="Load screen"> | <img src="screenshots/setup.png" width="200" alt="Setup screen"> |
-
-Themes:
-
-| Amiga | VIC-20 | Custom |
-|---|---|---|
-| <img src="screenshots/theme-amiga.png" width="200" alt="Amiga screen"> | <img src="screenshots/theme-vic20.png" width="200" alt="VIC-20 screen"> | <img src="screenshots/theme-custom.png" width="200" alt="Custom screen"> |
-
 ## How it was made
 
 Contacts64 was vibe coded in VS Code with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding tool.
@@ -98,6 +122,11 @@ Read the code with that in mind, and keep your backup.
 
 The app writes no names to its logs, but exports and screenshots show personal data, so check them before sharing.
 
+## Privacy
+
+The app has no account of its own and no tracking, and does not send your contacts anywhere.
+Google sync is done by the phone, with the account you set up there.
+
 ## Reporting a problem
 
 `HELP` → `BUG REPORT` in the app shows what to include and has a QR code that opens the filled-in issue form.
@@ -106,5 +135,3 @@ Ask for new features in Discussions.
 ## License
 
 [MIT](LICENSE).
-
-This is an independent project, not made or endorsed by Commodore or Jolla.
