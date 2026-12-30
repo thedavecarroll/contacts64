@@ -61,7 +61,6 @@ git push origin v0.1.0
 
 The script, which the release also runs, fails if the tag does not match the version,
 if the changelog has no entries for it, or if anything is still under `[Unreleased]`.
-Versions starting with `0.` are marked as pre-releases.
 
 ## Install on the phone
 
