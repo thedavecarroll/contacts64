@@ -35,14 +35,20 @@ The Windows build has not been tried yet; please report what happens.
 
 Both builds write `RPMS/harbour-contacts64-<version>-1.noarch.rpm`.
 
-## Releases
+## Releases (maintainer only)
 
 GitHub Actions checks and builds only for a `v*` tag, or when the Build workflow is started by hand.
 It then verifies the package with the `rpm` tool and installs it into an empty folder.
 The package is attached to the run.
 
-To publish a release, set the version in `qml/js/AppInfo.js`,
-and in `CHANGELOG.md` move the `[Unreleased]` entries under a heading such as `## [0.1.0] - 2026-12-29`.
+To publish a release, set the version and date the changelog:
+
+```sh
+python3 scripts/release.py 0.2.0
+```
+
+It writes the version to `qml/js/AppInfo.js` and moves the `[Unreleased]` entries in `CHANGELOG.md`
+under a heading with that version and today's date. Without a version it keeps the current one.
 That section becomes the release notes.
 Merge both into `main` with no `[skip ci]` in the merge message, which would also skip the release,
 then check, and push a matching tag:
@@ -96,6 +102,7 @@ scp 'defaultuser@<phone-address>:Documents/contacts64-*.log' <folder>
 | `qml/js/` | Name and version, themes, colors, names, files, vCard, schedule, sync data and log helpers |
 | `scripts/check.py` | Checks for mistakes that would cause a white screen |
 | `scripts/build-rpm.py` | Packages the app |
+| `scripts/release.py` | Sets the version and dates the changelog |
 | `scripts/release-notes.py` | Checks that a tag is ready and prints its release notes |
 | `scripts/make-icons.py` | Redraws the icons in `icons/` |
 
